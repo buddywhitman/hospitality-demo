@@ -68,7 +68,7 @@ const Staff: React.FC<StaffProps> = ({ staffList, onStaffUpdate }) => {
                     <div className="glass-panel rounded-2xl border border-white/5 flex flex-col h-full">
                         <div className="p-6 border-b border-white/5 flex justify-between items-center bg-slate-900/50">
                             <h3 className="text-lg font-semibold text-white">Current Roster</h3>
-                            <div className="flex gap-2">
+                            <div className="hidden sm:flex gap-2">
                                 {['Morning', 'Evening', 'Night'].map((shift) => (
                                     <span key={shift} className="px-3 py-1 rounded-full text-xs border border-white/10 bg-white/5 text-slate-300">
                                         {shift}
@@ -78,40 +78,40 @@ const Staff: React.FC<StaffProps> = ({ staffList, onStaffUpdate }) => {
                         </div>
                         <div className="overflow-y-auto p-4 space-y-3 custom-scrollbar flex-1">
                             {staffList.map(staff => (
-                                <div key={staff.id} className="p-4 rounded-xl bg-slate-800/40 border border-white/5 flex items-center justify-between group hover:bg-slate-800/60 transition">
-                                    <div className="flex items-center gap-4">
-                                        <div className={`w-10 h-10 rounded-full ${staff.avatarBg} flex items-center justify-center text-white font-bold`}>
+                                <div key={staff.id} className="p-4 rounded-xl bg-slate-800/40 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4 group hover:bg-slate-800/60 transition">
+                                    <div className="flex items-center gap-4 w-full md:w-auto">
+                                        <div className={`w-10 h-10 shrink-0 rounded-full ${staff.avatarBg} flex items-center justify-center text-white font-bold`}>
                                             {staff.name.charAt(0)}
                                         </div>
-                                        <div>
-                                            <h4 className="text-white font-medium">{staff.name}</h4>
-                                            <div className="flex items-center gap-2 text-xs text-slate-400">
+                                        <div className="min-w-0">
+                                            <h4 className="text-white font-medium truncate">{staff.name}</h4>
+                                            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                                                 <span className="flex items-center gap-1"><Shield size={10}/> {staff.role}</span>
-                                                <span>•</span>
+                                                <span className="hidden sm:inline">•</span>
                                                 <span className="flex items-center gap-1"><Clock size={10}/> {staff.currentShift} Shift</span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex flex-col items-end gap-1">
-                                            <select 
-                                                value={staff.currentShift}
-                                                onChange={(e) => changeShift(staff.id, e.target.value as ShiftType)}
-                                                className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 outline-none"
-                                            >
-                                                <option value="Morning">Morning (6A-2P)</option>
-                                                <option value="Evening">Evening (2P-10P)</option>
-                                                <option value="Night">Night (10P-6A)</option>
-                                            </select>
-                                        </div>
+                                    <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                                        <select 
+                                            value={staff.currentShift}
+                                            onChange={(e) => changeShift(staff.id, e.target.value as ShiftType)}
+                                            className="bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-300 outline-none flex-1 md:flex-none"
+                                        >
+                                            <option value="Morning">Morning (6A-2P)</option>
+                                            <option value="Evening">Evening (2P-10P)</option>
+                                            <option value="Night">Night (10P-6A)</option>
+                                        </select>
+                                        
                                         <button 
                                             onClick={() => toggleStatus(staff.id)}
-                                            className={`px-3 py-1 rounded text-xs font-medium transition ${staff.isOnDuty ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-700 text-slate-400'}`}
+                                            className={`px-3 py-1.5 rounded text-xs font-medium transition whitespace-nowrap ${staff.isOnDuty ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-700 text-slate-400'}`}
                                         >
                                             {staff.isOnDuty ? 'On Duty' : 'Off Duty'}
                                         </button>
-                                        <button onClick={() => deleteStaff(staff.id)} className="text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition">
+                                        
+                                        <button onClick={() => deleteStaff(staff.id)} className="text-slate-500 hover:text-rose-400 p-1 md:opacity-0 md:group-hover:opacity-100 transition">
                                             <MoreVertical size={16}/>
                                         </button>
                                     </div>
