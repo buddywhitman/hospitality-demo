@@ -151,8 +151,8 @@ const Campaigns: React.FC = () => {
                                 className="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500"
                             >
                                 <option value="0">All Guests</option>
-                                <option value="500">High Value (> $500)</option>
-                                <option value="1000">VIP (> $1000)</option>
+                                <option value="500">High Value (&gt; $500)</option>
+                                <option value="1000">VIP (&gt; $1000)</option>
                             </select>
                         </div>
 
@@ -370,3 +370,4 @@ const Campaigns: React.FC = () => {
 }
 
 export default Campaigns;
+    
