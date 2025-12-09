@@ -4,7 +4,14 @@ import { SimulationStage } from "../types";
 // Initialize Gemini
 // Note: In a real production app, this call would likely go through a backend proxy
 // to keep the API key secure.
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// We add a safety check for 'process' to prevent browser runtime errors if variables aren't injected.
+const apiKey = (typeof process !== 'undefined' && process.env) ? process.env.API_KEY : '';
+
+if (!apiKey) {
+  console.warn("Gemini API Key is missing or not accessible. AI features may not work. Ensure 'API_KEY' is set in your environment variables.");
+}
+
+const ai = new GoogleGenAI({ apiKey });
 
 const SYSTEM_INSTRUCTION = `
 You are 'Guaq', the AI Concierge for Country Inn & Suites by Radisson, Manipal.
