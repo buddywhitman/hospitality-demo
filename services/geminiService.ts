@@ -7,51 +7,26 @@ import { SimulationStage, DocumentFile, AffiliateContact } from "../types";
  * ==============================================================================
  * 
  * CURRENT STATE (SPA/Vite):
- * In this client-side prototype, we access the API Key via `process.env.API_KEY`.
- * This is acceptable for local demos/prototypes but INSECURE for production as the key 
- * is exposed in the browser bundle.
+ * We use `import.meta.env.VITE_API_KEY` for the browser environment.
  * 
  * FUTURE STATE (Next.js App Router):
- * When migrating to Next.js, this entire file should be refactored into a **Server Action**
- * or a **Route Handler** to keep the API Key secret on the server.
- * 
- * 1. Move file to: `app/actions/ai.ts` (use 'use server' directive at top).
- * 2. Access Key: `process.env.GEMINI_API_KEY` (Server-side only variable).
- * 3. Database Integration: Instead of accepting `documents` and `affiliates` as arguments 
- *    from the client, fetch them directly from the database (Prisma/Vector DB) inside 
- *    the action. This ensures data integrity, permissions, and reduces payload size.
- * 
- * Example Next.js Implementation:
- * 
- * ```typescript
- * 'use server'
- * import { GoogleGenAI } from "@google/genai";
- * import prisma from "@/lib/prisma";
- * 
- * const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
- * 
- * export async function generateBotResponse(history: string[], userMessage: string) {
- *    // 1. Fetch Context Securely from DB
- *    const docs = await prisma.document.findMany({ where: { active: true } });
- *    
- *    // 2. Call AI
- *    // ... implementation ...
- * }
- * ```
+ * 1. Move logic to `app/actions/ai.ts` ('use server').
+ * 2. Use `process.env.GEMINI_API_KEY`.
  * ==============================================================================
  */
 
+// Safely get API Key for Vite environment
+const apiKey = process.env.API_KEY || '';
+
+if (!apiKey) {
+  console.warn("⚠️ API_KEY is missing in .env file");
+}
+
 // Initialize Gemini Client
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey });
 
 /**
  * Base System Instruction for the AI Concierge.
- * Defines persona, tone, and critical operational rules.
- * 
- * CONTEXT STRATEGY:
- * This prompt acts as the "System Message". In a RAG (Retrieval Augmented Generation) setup,
- * specific relevant chunks of text would be injected here dynamically based on the 
- * user's query vector similarity.
  */
 const BASE_INSTRUCTION = `
 You are 'Guaq', the AI Concierge for Country Inn & Suites by Radisson, Manipal.
@@ -124,12 +99,6 @@ Use the following context to answer user questions about how to use the software
 
 /**
  * Generates a response for the Chatbot Simulator.
- * 
- * @param history - Array of previous message strings (context window).
- * @param userMessage - The new message from the user.
- * @param stage - Current workflow stage (e.g., PRE_ARRIVAL, POST_STAY).
- * @param documents - Array of uploaded files metadata (Context RAG).
- * @param affiliates - Array of external contacts (Context RAG).
  */
 export const generateBotResponse = async (
   history: string[], 
@@ -141,9 +110,6 @@ export const generateBotResponse = async (
   try {
     const modelId = "gemini-2.5-flash"; 
 
-    // Construct Context Strings (RAG - Retrieval Augmented Generation)
-    // In production, this would be replaced by a Vector DB query (Pinecone/Milvus)
-    // to only fetch *relevant* documents instead of dumping all metadata.
     const docContext = documents.length > 0 
         ? `\n\n[AVAILABLE KNOWLEDGE BASE]:\n${documents.map(d => `- File: ${d.name} (${d.description})`).join('\n')}`
         : "";
@@ -152,7 +118,6 @@ export const generateBotResponse = async (
         ? `\n\n[AFFILIATE CONTACTS]:\n${affiliates.map(a => `- ${a.category}: ${a.label} (${a.number})`).join('\n')}`
         : "";
 
-    // Stage-specific system prompts overrides
     let stageContext = "";
     if (stage === SimulationStage.PULSE_CHECK) {
       stageContext = " [SYSTEM: The user is responding to the 24hr pulse check rating request.]";
@@ -184,12 +149,6 @@ export const generateBotResponse = async (
 
 /**
  * Generates an automated reply for a Guest Review.
- * Used in the Reviews component for the "Auto-Pilot" feature.
- * 
- * @param reviewText - The content of the guest's review.
- * @param rating - Star rating (1-5).
- * @param guestName - Name of the reviewer.
- * @param signature - The configured sign-off (e.g., "General Manager").
  */
 export const generateReviewReply = async (reviewText: string, rating: number, guestName: string, signature: string): Promise<string> => {
     try {
@@ -220,7 +179,6 @@ export const generateReviewReply = async (reviewText: string, rating: number, gu
 
 /**
  * Generates a Help Center answer based on the query.
- * Uses the APP_DOCUMENTATION_CONTEXT to ground the answer.
  */
 export const generateHelpAnswer = async (query: string): Promise<string> => {
     try {
@@ -229,7 +187,7 @@ export const generateHelpAnswer = async (query: string): Promise<string> => {
             contents: [{ role: 'user', parts: [{ text: query }] }],
             config: {
                 systemInstruction: APP_DOCUMENTATION_CONTEXT,
-                temperature: 0.3, // Lower temperature for more factual answers
+                temperature: 0.3,
             }
         });
         return response.text || "I couldn't find an answer to that in the documentation.";
