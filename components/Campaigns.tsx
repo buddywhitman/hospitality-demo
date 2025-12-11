@@ -119,7 +119,7 @@ const Campaigns: React.FC = () => {
     };
 
     return (
-        <div className="p-8 h-full overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent pb-24 min-w-0 relative">
+        <div className="p-8 w-full">
             
             {/* Notification Toast */}
             {notification && (

@@ -24,9 +24,9 @@ const Footer: React.FC = () => {
              <a href="https://guaq.framer.ai" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition flex items-center gap-1.5 text-blue-500/80"><Globe size={12}/> guaq.framer.ai</a>
              <div className="hidden md:block h-3 w-[1px] bg-white/10"></div>
              <div className="flex gap-3">
-                <a href="#" className="hover:text-blue-400 transition"><Twitter size={12}/></a>
-                <a href="#" className="hover:text-blue-600 transition"><Linkedin size={12}/></a>
-                <a href="#" className="hover:text-rose-500 transition"><Instagram size={12}/></a>
+                <a href="https://twitter.com/guaq_ai" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition"><Twitter size={12}/></a>
+                <a href="https://www.linkedin.com/company/guaq-ai" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 transition"><Linkedin size={12}/></a>
+                <a href="https://www.instagram.com/guaq.ai" target="_blank" rel="noopener noreferrer" className="hover:text-rose-500 transition"><Instagram size={12}/></a>
              </div>
         </div>
       </div>

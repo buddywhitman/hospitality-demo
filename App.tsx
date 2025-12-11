@@ -286,8 +286,16 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen w-screen bg-slate-950 text-slate-200 overflow-hidden font-sans">
+    <div className="flex h-[100dvh] w-screen bg-slate-950 text-slate-200 overflow-hidden font-sans">
       
+      {/* Mobile Backdrop */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 md:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
       {/* Sidebar - Desktop / Tablet */}
       <aside className={`
         flex-col glass-panel border-r border-white/5 z-50 transition-all duration-300 relative
@@ -365,7 +373,7 @@ const App: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative bg-slate-950">
          {/* Mobile Header */}
-         <header className="md:hidden shrink-0 h-16 bg-slate-900/90 backdrop-blur border-b border-white/5 flex items-center justify-between px-4 z-40">
+         <header className="md:hidden shrink-0 h-16 bg-slate-900/90 backdrop-blur border-b border-white/5 flex items-center justify-between px-4 z-40 relative">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center overflow-hidden">
                  {branding.logoUrl ? (
@@ -383,8 +391,18 @@ const App: React.FC = () => {
 
          <div className="flex-1 overflow-hidden relative flex flex-col">
             <Suspense fallback={<HospitalityLoader />}>
-                {renderView()}
-                <Footer />
+                {/* 
+                   SCROLL FIX: 
+                   We move the scrollbar here to the parent container.
+                   We render the View and then the Footer in the flow. 
+                   We conditionally hide Footer for 'App-like' views (Inbox, Simulator) that need fixed height.
+                */}
+                <div className={`flex-1 relative flex flex-col ${currentView === View.INBOX || currentView === View.SIMULATOR || currentView === View.TICKETS ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+                    <div className={`flex-1 ${currentView === View.INBOX || currentView === View.SIMULATOR || currentView === View.TICKETS ? 'h-full' : ''}`}>
+                        {renderView()}
+                    </div>
+                    {currentView !== View.INBOX && currentView !== View.SIMULATOR && currentView !== View.TICKETS && <Footer />}
+                </div>
             </Suspense>
          </div>
       </main>

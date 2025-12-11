@@ -63,7 +63,7 @@ const Staff: React.FC<StaffProps> = ({ staffList, onStaffUpdate }) => {
 
     return (
         <div className="p-6 h-full flex flex-col overflow-hidden min-w-0">
-            <div className="flex justify-between items-end mb-8 shrink-0">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 shrink-0 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
                         <Users className="text-purple-400"/> Staff Management
@@ -72,7 +72,7 @@ const Staff: React.FC<StaffProps> = ({ staffList, onStaffUpdate }) => {
                 </div>
                 <button 
                     onClick={() => setIsAddModalOpen(true)}
-                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-lg shadow-blue-900/20"
+                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-lg shadow-blue-900/20 w-full sm:w-auto justify-center"
                 >
                     <Plus size={16}/> Add Staff
                 </button>

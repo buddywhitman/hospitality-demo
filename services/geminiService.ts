@@ -17,7 +17,9 @@ import { SimulationStage, DocumentFile, AffiliateContact } from "../types";
  */
 
 // Initialize Gemini Client
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const apiKey = import.meta.env?.VITE_API_KEY || process.env.API_KEY;
+console.log("DEBUG: Legacy Hospitality Demo API Key Present:", !!apiKey);
+const ai = new GoogleGenAI({ apiKey });
 
 /**
  * Base System Instruction for the AI Concierge.

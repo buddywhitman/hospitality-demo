@@ -21,25 +21,34 @@ const Login: React.FC<LoginProps> = ({ onLogin, branding }) => {
   // View State for Scroll Snap
   const [showPricing, setShowPricing] = useState(false);
   
-  // Touch Handling State
-  const touchStartY = useRef<number>(0);
+  const pricingScrollRef = useRef<HTMLDivElement>(null);
   const minSwipeDistance = 50;
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
         if (show404) return;
-        // If scrolling down and at top, go to pricing
-        if (e.deltaY > 50 && !showPricing) {
-            setShowPricing(true);
-        } 
-        // If scrolling up and at pricing, go to top
-        else if (e.deltaY < -50 && showPricing) {
-            setShowPricing(false);
+        if (showPricing) {
+            // Pricing View: Scroll Up at top -> Go to Login
+            if (pricingScrollRef.current && pricingScrollRef.current.scrollTop <= 5) {
+                if (e.deltaY < -30) {
+                    setShowPricing(false);
+                }
+            }
+        } else {
+            // Login View: Scroll Down -> Go to Pricing
+            if (e.deltaY > 30) {
+                setShowPricing(true);
+            }
         }
     };
 
     const handleTouchStart = (e: TouchEvent) => {
         touchStartY.current = e.touches[0].clientY;
+        if (pricingScrollRef.current) {
+            startScrollTop.current = pricingScrollRef.current.scrollTop;
+        } else {
+            startScrollTop.current = 0;
+        }
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
@@ -47,13 +56,18 @@ const Login: React.FC<LoginProps> = ({ onLogin, branding }) => {
         const touchEndY = e.changedTouches[0].clientY;
         const distance = touchStartY.current - touchEndY;
 
-        // Swipe Up (Scrolling Down)
-        if (distance > minSwipeDistance && !showPricing) {
-            setShowPricing(true);
-        }
-        // Swipe Down (Scrolling Up)
-        else if (distance < -minSwipeDistance && showPricing) {
-            setShowPricing(false);
+        if (showPricing) {
+            // Swipe Down to go back to Login
+            if (distance < -30) {
+                 if (startScrollTop.current <= 5 && (pricingScrollRef.current?.scrollTop || 0) <= 5) {
+                     setShowPricing(false);
+                 }
+            }
+        } else {
+            // Swipe Up to go to Pricing
+            if (distance > minSwipeDistance) {
+                setShowPricing(true);
+            }
         }
     };
 
@@ -92,7 +106,7 @@ const Login: React.FC<LoginProps> = ({ onLogin, branding }) => {
   }
 
   return (
-    <div className="h-screen w-full bg-[#050505] overflow-hidden relative font-sans">
+    <div className="h-[100dvh] w-full bg-[#050505] overflow-hidden relative font-sans text-slate-200">
         
         {/* Background Layer (Static) */}
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20 pointer-events-none"></div>
@@ -105,9 +119,9 @@ const Login: React.FC<LoginProps> = ({ onLogin, branding }) => {
             style={{ transform: `translateY(${showPricing ? '-100%' : '0%'})` }}
         >
             {/* SECTION 1: LOGIN HERO */}
-            <div className="h-screen w-full flex flex-col relative">
-                <div className="flex-1 w-full flex items-center justify-center py-10 relative">
-                    <div className="relative z-10 w-full max-w-md p-4">
+            <div className="h-[100dvh] w-full flex flex-col relative overflow-y-auto custom-scrollbar">
+                <div className="flex-1 flex items-center justify-center p-4 min-h-[600px]">
+                    <div className="relative z-10 w-full max-w-md">
                         <div className="glass-panel p-8 rounded-3xl border border-white/10 shadow-2xl">
                         
                         {/* Header */}
@@ -228,116 +242,124 @@ const Login: React.FC<LoginProps> = ({ onLogin, branding }) => {
                             </button>
                         </div>
                         </div>
-
-                        {/* Visual Nudge to Pricing */}
-                        <div className="mt-6 flex justify-center animate-bounce">
-                            <button 
-                                onClick={() => setShowPricing(true)}
-                                className="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition group cursor-pointer"
-                            >
-                                <span className="text-[10px] font-medium uppercase tracking-widest opacity-70 group-hover:opacity-100">View Pricing</span>
-                                <ChevronDown size={20} />
-                            </button>
-                        </div>
                     </div>
+                </div>
+
+                {/* Visual Nudge to Pricing */}
+                <div className="shrink-0 pb-8 flex justify-center animate-bounce">
+                    <button 
+                        onClick={() => setShowPricing(true)}
+                        className="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition group cursor-pointer"
+                    >
+                        <span className="text-[10px] font-medium uppercase tracking-widest opacity-70 group-hover:opacity-100">View Pricing</span>
+                        <ChevronDown size={20} />
+                    </button>
                 </div>
             </div>
 
             {/* SECTION 2: PRICING */}
-            <div className="h-screen w-full bg-[#050505] relative z-10 flex flex-col">
-                {/* Scroll Up Nudge */}
-                <div className="absolute top-8 w-full flex justify-center animate-bounce z-20">
+            <div className="h-[100dvh] w-full bg-[#050505] relative z-10 flex flex-col">
+                {/* Fixed Top Bar with Gradient for visibility */}
+                <div className="absolute top-0 left-0 w-full z-30 pt-6 pb-12 bg-gradient-to-b from-[#050505] via-[#050505]/90 to-transparent pointer-events-none"></div>
+
+                {/* Back Button */}
+                <div className="absolute top-4 w-full flex justify-center z-40">
                     <button 
                         onClick={() => setShowPricing(false)}
-                        className="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition group cursor-pointer"
+                        className="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition group cursor-pointer bg-[#050505]/50 backdrop-blur-md px-4 py-2 rounded-full border border-white/5"
                     >
                         <ChevronUp size={20} />
                         <span className="text-[10px] font-medium uppercase tracking-widest opacity-70 group-hover:opacity-100">Back to Login</span>
                     </button>
                 </div>
 
-                <div className="flex-1 flex items-center justify-center px-6">
-                    <div className="max-w-7xl mx-auto w-full">
-                        <div className="text-center mb-10">
-                            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Transparent Pricing</h2>
-                            <p className="text-slate-400 max-w-2xl mx-auto">Scalable solutions for every property size.</p>
+                <div ref={pricingScrollRef} className="flex-1 overflow-y-auto custom-scrollbar relative z-20">
+                    <div className="min-h-full flex flex-col">
+                        <div className="flex-1 flex flex-col items-center px-6 pt-32 pb-16">
+                            <div className="max-w-7xl mx-auto w-full">
+                                <div className="text-center mb-10">
+                                    <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Transparent Pricing</h2>
+                                    <p className="text-slate-400 max-w-2xl mx-auto">Scalable solutions for every property size.</p>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-10">
+                                    {/* Basic Tier */}
+                                    <div className="glass-panel p-6 lg:p-8 rounded-3xl border border-white/5 hover:border-blue-500/30 transition flex flex-col hover:bg-white/5">
+                                        <div className="mb-4">
+                                            <h3 className="text-xl font-bold text-white">Basic</h3>
+                                            <p className="text-sm text-slate-500 mt-1">For independent hotels</p>
+                                        </div>
+                                        <div className="mb-6">
+                                            <span className="text-3xl font-bold text-white">$499</span>
+                                            <span className="text-slate-500">/mo</span>
+                                            <p className="text-xs text-slate-400 mt-1">or ₹30,000 INR /mo billed annually</p>
+                                        </div>
+                                        <div className="space-y-3 mb-8 flex-1">
+                                            {['Review Automation', 'Check-in/Out Messages', 'Standard Dashboard', 'Email Support'].map(f => (
+                                                <div key={f} className="flex items-center gap-3 text-sm text-slate-300">
+                                                    <CheckCircle2 size={16} className="text-blue-500 shrink-0"/> {f}
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <button onClick={() => handleAuthFlow('admin')} className="w-full py-3 rounded-xl border border-white/10 text-white hover:bg-white/5 transition font-medium">Get Started</button>
+                                    </div>
+
+                                    {/* Pro Tier */}
+                                    <div className="glass-panel p-6 lg:p-8 rounded-3xl border border-blue-500/50 bg-blue-500/10 relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-blue-900/20">
+                                        <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-b-lg uppercase tracking-wider">Best Value</div>
+                                        <div className="mb-4 mt-2">
+                                            <h3 className="text-xl font-bold text-white">Pro</h3>
+                                            <p className="text-sm text-slate-300 mt-1">For busy properties</p>
+                                        </div>
+                                        <div className="mb-6">
+                                            <span className="text-4xl font-bold text-white">$999</span>
+                                            <span className="text-slate-400">/mo</span>
+                                            <p className="text-xs text-blue-300 mt-1">or ₹80,000 INR /mo billed annually</p>
+                                        </div>
+                                        <div className="space-y-3 mb-8 flex-1">
+                                            {['Everything in Basic', 'Campaign Management', 'Service Ticketing System', 'Intelligent Chatbot', 'Basic Data Analytics'].map(f => (
+                                                <div key={f} className="flex items-center gap-3 text-sm text-white font-medium">
+                                                    <CheckCircle2 size={16} className="text-blue-400 shrink-0"/> {f}
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <button onClick={() => handleAuthFlow('admin')} className="w-full py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition font-bold shadow-lg">Start Free Trial</button>
+                                    </div>
+
+                                    {/* Ultimate Tier */}
+                                    <div className="glass-panel p-6 lg:p-8 rounded-3xl border border-white/5 hover:border-purple-500/30 transition flex flex-col hover:bg-white/5">
+                                        <div className="mb-4">
+                                            <h3 className="text-xl font-bold text-white">Ultimate</h3>
+                                            <p className="text-sm text-slate-500 mt-1">For enterprise chains</p>
+                                        </div>
+                                        <div className="mb-6">
+                                            <span className="text-3xl font-bold text-white">Contact Us</span>
+                                            <p className="text-xs text-slate-400 mt-1">Custom volume pricing</p>
+                                        </div>
+                                        <div className="space-y-3 mb-8 flex-1">
+                                            {['Everything in Pro', 'Review & Upsell Auto-Pilot', 'Full Data Analytics Suite', 'Dedicated Account Manager', 'Custom Integrations'].map(f => (
+                                                <div key={f} className="flex items-center gap-3 text-sm text-slate-300">
+                                                    <CheckCircle2 size={16} className="text-purple-500 shrink-0"/> {f}
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <a 
+                                            href="https://guaq.framer.ai/contact-us" 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="w-full py-3 rounded-xl border border-white/10 text-white hover:bg-white/5 transition font-medium flex items-center justify-center gap-2"
+                                        >
+                                            Contact Sales <ExternalLink size={16}/>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-                            {/* Basic Tier */}
-                            <div className="glass-panel p-6 lg:p-8 rounded-3xl border border-white/5 hover:border-blue-500/30 transition flex flex-col hover:bg-white/5">
-                                <div className="mb-4">
-                                    <h3 className="text-xl font-bold text-white">Basic</h3>
-                                    <p className="text-sm text-slate-500 mt-1">For independent hotels</p>
-                                </div>
-                                <div className="mb-6">
-                                    <span className="text-3xl font-bold text-white">$499</span>
-                                    <span className="text-slate-500">/mo</span>
-                                    <p className="text-xs text-slate-400 mt-1">or ₹30,000 INR /mo billed annually</p>
-                                </div>
-                                <div className="space-y-3 mb-8 flex-1">
-                                    {['Review Automation', 'Check-in/Out Messages', 'Standard Dashboard', 'Email Support'].map(f => (
-                                        <div key={f} className="flex items-center gap-3 text-sm text-slate-300">
-                                            <CheckCircle2 size={16} className="text-blue-500 shrink-0"/> {f}
-                                        </div>
-                                    ))}
-                                </div>
-                                <button onClick={() => handleAuthFlow('admin')} className="w-full py-3 rounded-xl border border-white/10 text-white hover:bg-white/5 transition font-medium">Get Started</button>
-                            </div>
-
-                            {/* Pro Tier */}
-                            <div className="glass-panel p-6 lg:p-8 rounded-3xl border border-blue-500/50 bg-blue-500/10 relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-blue-900/20">
-                                <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-b-lg uppercase tracking-wider">Best Value</div>
-                                <div className="mb-4 mt-2">
-                                    <h3 className="text-xl font-bold text-white">Pro</h3>
-                                    <p className="text-sm text-slate-300 mt-1">For busy properties</p>
-                                </div>
-                                <div className="mb-6">
-                                    <span className="text-4xl font-bold text-white">$999</span>
-                                    <span className="text-slate-400">/mo</span>
-                                    <p className="text-xs text-blue-300 mt-1">or ₹80,000 INR /mo billed annually</p>
-                                </div>
-                                <div className="space-y-3 mb-8 flex-1">
-                                    {['Everything in Basic', 'Campaign Management', 'Service Ticketing System', 'Intelligent Chatbot', 'Basic Data Analytics'].map(f => (
-                                        <div key={f} className="flex items-center gap-3 text-sm text-white font-medium">
-                                            <CheckCircle2 size={16} className="text-blue-400 shrink-0"/> {f}
-                                        </div>
-                                    ))}
-                                </div>
-                                <button onClick={() => handleAuthFlow('admin')} className="w-full py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition font-bold shadow-lg">Start Free Trial</button>
-                            </div>
-
-                            {/* Ultimate Tier */}
-                            <div className="glass-panel p-6 lg:p-8 rounded-3xl border border-white/5 hover:border-purple-500/30 transition flex flex-col hover:bg-white/5">
-                                <div className="mb-4">
-                                    <h3 className="text-xl font-bold text-white">Ultimate</h3>
-                                    <p className="text-sm text-slate-500 mt-1">For enterprise chains</p>
-                                </div>
-                                <div className="mb-6">
-                                    <span className="text-3xl font-bold text-white">Contact Us</span>
-                                    <p className="text-xs text-slate-400 mt-1">Custom volume pricing</p>
-                                </div>
-                                <div className="space-y-3 mb-8 flex-1">
-                                    {['Everything in Pro', 'Review & Upsell Auto-Pilot', 'Full Data Analytics Suite', 'Dedicated Account Manager', 'Custom Integrations'].map(f => (
-                                        <div key={f} className="flex items-center gap-3 text-sm text-slate-300">
-                                            <CheckCircle2 size={16} className="text-purple-500 shrink-0"/> {f}
-                                        </div>
-                                    ))}
-                                </div>
-                                <a 
-                                    href="https://guaq.framer.ai/contact-us" 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="w-full py-3 rounded-xl border border-white/10 text-white hover:bg-white/5 transition font-medium flex items-center justify-center gap-2"
-                                >
-                                    Contact Sales <ExternalLink size={16}/>
-                                </a>
-                            </div>
+                        <div className="mt-auto">
+                            <Footer />
                         </div>
                     </div>
                 </div>
-
-                <Footer />
             </div>
         </div>
     </div>

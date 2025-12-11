@@ -87,18 +87,18 @@ const Reviews: React.FC<ReviewsProps> = ({ reviews, onUpdateReviews, config }) =
 
     return (
         <div className="p-6 h-full flex flex-col min-w-0">
-            <div className="flex justify-between items-end mb-8 shrink-0">
+            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end mb-8 shrink-0 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-3">
                         <Star className="text-amber-400" fill="currentColor"/> Guest Reviews
                     </h1>
                     <p className="text-slate-400 mt-1">Manage online reputation and automate responses.</p>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto">
                      <button 
                         onClick={runAutoPilot}
                         disabled={isAutoPiloting}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium shadow-lg transition ${
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium shadow-lg transition whitespace-nowrap ${
                             isAutoPiloting 
                             ? 'bg-purple-600/50 cursor-wait text-purple-200' 
                             : 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-900/20'
@@ -108,12 +108,12 @@ const Reviews: React.FC<ReviewsProps> = ({ reviews, onUpdateReviews, config }) =
                          {isAutoPiloting ? 'Running Auto-Pilot...' : 'Run Auto-Pilot'}
                      </button>
 
-                    <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700">
+                    <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700 overflow-x-auto">
                         {['all', 'pending', 'replied'].map((f) => (
                             <button
                                 key={f}
                                 onClick={() => setFilter(f as any)}
-                                className={`px-4 py-2 rounded-md text-sm font-medium capitalize transition ${filter === f ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+                                className={`px-4 py-2 rounded-md text-sm font-medium capitalize transition whitespace-nowrap ${filter === f ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 {f}
                             </button>

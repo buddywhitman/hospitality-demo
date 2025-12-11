@@ -195,7 +195,7 @@ const Settings: React.FC<SettingsProps> = ({
     }
 
     return (
-        <div className="p-8 h-full overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent pb-24">
+        <div className="p-8 w-full">
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-white tracking-tight">System Settings</h1>
@@ -534,11 +534,11 @@ const Settings: React.FC<SettingsProps> = ({
                             <Phone size={18} className="text-emerald-400"/> Affiliate Contacts
                         </h3>
                         
-                        <div className="flex gap-2 mb-4">
+                        <div className="flex flex-col sm:flex-row gap-2 mb-4">
                             <select 
                                 value={newContact.category}
                                 onChange={(e) => setNewContact({...newContact, category: e.target.value as any})}
-                                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none"
+                                className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white outline-none w-full sm:w-auto"
                             >
                                 <option value="Transport">Transport</option>
                                 <option value="Medical">Medical</option>
@@ -557,12 +557,12 @@ const Settings: React.FC<SettingsProps> = ({
                                 placeholder="Number" 
                                 value={newContact.number}
                                 onChange={(e) => setNewContact({...newContact, number: e.target.value})}
-                                className="w-24 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none"
+                                className="w-full sm:w-24 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none"
                             />
                             <button 
                                 onClick={addContact}
                                 disabled={isReadOnly}
-                                className="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded-lg transition"
+                                className="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded-lg transition flex items-center justify-center"
                             >
                                 <Plus size={16}/>
                             </button>
