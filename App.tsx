@@ -1,6 +1,7 @@
-import React, { useState, Suspense, lazy } from 'react';
-import { LayoutDashboard, MessageSquare, Settings as SettingsIcon, Smartphone, Megaphone, User, X, Shield, BarChart2, Menu, ClipboardList, Users, Star, ChevronLeft, ChevronRight, LogOut, HelpCircle, Loader2 } from 'lucide-react';
-import { UserRole, View, StaffMember, Ticket, Alert, ReviewConfig, DocumentFile, AffiliateContact, Review, BrandingConfig, SystemAccount } from './types';
+
+import React, { useState, Suspense, lazy, useEffect } from 'react';
+import { LayoutDashboard, MessageSquare, Settings as SettingsIcon, Smartphone, Megaphone, User, X, Shield, BarChart2, Menu, ClipboardList, Users, Star, ChevronLeft, ChevronRight, LogOut, HelpCircle, Loader2, ConciergeBell, Sparkles, Wifi } from 'lucide-react';
+import { UserRole, View, StaffMember, Ticket, Alert, ReviewConfig, DocumentFile, AffiliateContact, Review, BrandingConfig, SystemAccount, ViewLabels } from './types';
 
 // Lazy Load Components to optimize bundle size
 const Dashboard = lazy(() => import('./components/Dashboard'));
@@ -74,13 +75,64 @@ const initialAccounts: SystemAccount[] = [
     { id: 'U-2', email: 'frontdesk@hotel.com', role: 'staff', permissions: [View.DASHBOARD, View.INBOX, View.TICKETS] }
 ];
 
-// Fallback Loading Component
-const ViewLoading = () => (
-    <div className="h-full w-full flex flex-col items-center justify-center bg-slate-950 text-slate-500">
-        <Loader2 size={40} className="animate-spin text-blue-500 mb-4" />
-        <p className="text-sm font-medium animate-pulse">Loading View...</p>
-    </div>
-);
+// --- Hospitality Loader ---
+const LOADING_PHRASES = [
+    "Polishing the silverware...",
+    "Folding towels into swans...",
+    "Waking up the AI Concierge...",
+    "Chilling the virtual champagne...",
+    "Evicting bugs from Room 404...",
+    "Syncing with the Mothership...",
+    "Fluffing high-thread-count pillows...",
+    "Ensuring the wifi is actually working...",
+];
+
+const HospitalityLoader = () => {
+    const [phraseIndex, setPhraseIndex] = useState(0);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setPhraseIndex((prev) => (prev + 1) % LOADING_PHRASES.length);
+        }, 2000);
+        return () => clearInterval(interval);
+    }, []);
+
+    return (
+        <div className="h-full w-full flex flex-col items-center justify-center bg-slate-950 text-slate-400 relative overflow-hidden">
+            {/* Background Ambience */}
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/10 to-slate-950"></div>
+            
+            <div className="relative z-10 flex flex-col items-center">
+                <div className="mb-8 relative">
+                    {/* Ringing Bell Animation */}
+                    <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full animate-pulse"></div>
+                    <ConciergeBell 
+                        size={64} 
+                        className="text-amber-400 animate-bounce relative z-10 drop-shadow-[0_0_15px_rgba(251,191,36,0.5)]" 
+                        strokeWidth={1.5}
+                    />
+                    <div className="absolute -top-2 -right-2 animate-ping">
+                        <Sparkles size={24} className="text-white opacity-50"/>
+                    </div>
+                </div>
+                
+                <h3 className="text-xl font-bold text-white tracking-widest uppercase mb-2">GuaqAI</h3>
+                
+                <div className="h-6 overflow-hidden relative w-64 text-center">
+                    <p key={phraseIndex} className="text-sm font-medium text-slate-500 animate-in slide-in-from-bottom-2 fade-in duration-500">
+                        {LOADING_PHRASES[phraseIndex]}
+                    </p>
+                </div>
+
+                <div className="mt-8 flex gap-2">
+                    <div className="w-2 h-2 rounded-full bg-blue-500 animate-bounce delay-0"></div>
+                    <div className="w-2 h-2 rounded-full bg-blue-500 animate-bounce delay-150"></div>
+                    <div className="w-2 h-2 rounded-full bg-blue-500 animate-bounce delay-300"></div>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 const App: React.FC = () => {
   // Auth State
@@ -227,7 +279,7 @@ const App: React.FC = () => {
 
   if (!isAuthenticated) {
       return (
-        <Suspense fallback={<ViewLoading />}>
+        <Suspense fallback={<HospitalityLoader />}>
             <Login onLogin={handleLogin} branding={branding} />
         </Suspense>
       );
@@ -330,7 +382,7 @@ const App: React.FC = () => {
          </header>
 
          <div className="flex-1 overflow-hidden relative flex flex-col">
-            <Suspense fallback={<ViewLoading />}>
+            <Suspense fallback={<HospitalityLoader />}>
                 {renderView()}
                 <Footer />
             </Suspense>

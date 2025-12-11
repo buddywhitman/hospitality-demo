@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
 import { SimulationStage, DocumentFile, AffiliateContact } from "../types";
 
@@ -7,23 +8,16 @@ import { SimulationStage, DocumentFile, AffiliateContact } from "../types";
  * ==============================================================================
  * 
  * CURRENT STATE (SPA/Vite):
- * We use `import.meta.env.VITE_API_KEY` for the browser environment.
+ * We use `process.env.API_KEY` for the environment.
  * 
  * FUTURE STATE (Next.js App Router):
  * 1. Move logic to `app/actions/ai.ts` ('use server').
- * 2. Use `process.env.GEMINI_API_KEY`.
+ * 2. Use `process.env.API_KEY`.
  * ==============================================================================
  */
 
-// Safely get API Key for Vite environment
-const apiKey = process.env.API_KEY || '';
-
-if (!apiKey) {
-  console.warn("⚠️ API_KEY is missing in .env file");
-}
-
 // Initialize Gemini Client
-const ai = new GoogleGenAI({ apiKey });
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 /**
  * Base System Instruction for the AI Concierge.
