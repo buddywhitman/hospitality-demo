@@ -1,7 +1,23 @@
-
 import React, { useState } from 'react';
 import { Users, Clock, Shield, Plus, MoreVertical, Calendar } from 'lucide-react';
 import { StaffMember, ShiftType, StaffRole } from '../types';
+
+/**
+ * ==============================================================================
+ * 🏗️ ARCHITECTURE NOTE: STAFF & AUTHENTICATION
+ * ==============================================================================
+ * 
+ * 1. AUTHENTICATION & RBAC:
+ *    - Next.js Middleware (`middleware.ts`) should protect routes like `/staff` and `/settings`
+ *      to ensure only 'ADMIN' role users can access them.
+ * 
+ * 2. DATABASE RELATIONSHIPS:
+ *    - Staff members are `User` records in the database.
+ *    - Tickets assigned to staff are foreign key relations (`assignedToId`).
+ *    - Deleting a staff member should be a "Soft Delete" (flag `isActive: false`) to preserve
+ *      historical ticket data.
+ * ==============================================================================
+ */
 
 interface StaffProps {
     staffList: StaffMember[];

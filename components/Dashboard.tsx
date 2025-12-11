@@ -1,19 +1,23 @@
 
+// ... existing imports
 import React, { useState, useEffect } from 'react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell, LineChart, Line, Legend
 } from 'recharts';
 import { AlertTriangle, TrendingUp, Users, ExternalLink, Star, DollarSign, LayoutDashboardIcon, BarChart3Icon, CalendarDays, ChevronDown, CheckCircle, MessageSquare, Clock, Zap } from 'lucide-react';
-import { UserRole, View, DashboardTab, TimeRange, Alert } from '../types';
+import { UserRole, View, DashboardTab, TimeRange, Alert, BrandingConfig } from '../types';
+
+// ... (previous interfaces and data generators remain same)
 
 interface DashboardProps {
   onNavigateToChat: (userId: number, message?: string) => void;
   onNavigateToView: (view: View) => void;
   role: UserRole;
   alerts: Alert[];
+  branding: BrandingConfig;
 }
 
-// Data generators based on time range
+// ... (getReviewData, getPerformanceData, getBookingData generators remain same)
 const getReviewData = (multiplier: number) => [
   { rating: '5 Star', count: 120 * multiplier, color: '#10b981' },
   { rating: '4 Star', count: 45 * multiplier, color: '#3b82f6' },
@@ -62,7 +66,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({ label, value, icon: Icon, col
     </div>
 );
 
-const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToView, role, alerts }) => {
+const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToView, role, alerts, branding }) => {
   const [activeTab, setActiveTab] = useState<DashboardTab>(DashboardTab.OVERVIEW);
   const [timeRange, setTimeRange] = useState<TimeRange>('week');
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -185,7 +189,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
         <div>
            <h1 className="text-3xl font-bold text-white tracking-tight">Dashboard</h1>
-           <p className="text-slate-400 mt-1">{isAdmin ? 'Hotel Operations & Analytics Command Center' : 'Operational Tasks & Alerts'}</p>
+           <p className="text-slate-400 mt-1">
+             {isAdmin ? `Operations for ${branding.hotelName}` : 'Operational Tasks & Alerts'}
+           </p>
         </div>
         <div className="flex items-center gap-3">
              {renderTimeFilter()}
@@ -201,7 +207,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
       {isAdmin && (
         <div className="space-y-6">
             
-            {/* COMMON: Summary Cards for all tabs - Dynamic based on getSummaryData() */}
+            {/* COMMON: Summary Cards for all tabs */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2">
                 {getSummaryData().map((stat, idx) => (
                     <SummaryCard key={idx} {...stat} />
@@ -213,7 +219,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-2">
                     <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-white/5">
                         <h3 className="text-lg font-semibold text-white mb-4">Guest Retention & Upsell Opportunities</h3>
-                        <div className="overflow-x-auto">
+                        <div className="overflow-x-auto min-w-0 w-full">
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="text-xs text-slate-500 border-b border-slate-700/50 uppercase tracking-wider">
@@ -224,30 +230,25 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
                                     </tr>
                                 </thead>
                                 <tbody className="text-sm text-slate-300">
-                                    <tr className="border-b border-slate-800/50 hover:bg-slate-800/30 transition">
-                                        <td className="py-4 pl-2 font-medium">Mr. Sharma</td>
-                                        <td className="py-4"><span className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded text-xs border border-blue-500/20">Loyal</span></td>
-                                        <td className="py-4 text-emerald-400">Visits every December</td>
-                                        <td className="py-4 text-right">
-                                            <button onClick={() => onNavigateToChat(5, "Special early-bird offer for December...")} className="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded transition">Send Offer</button>
-                                        </td>
-                                    </tr>
-                                    <tr className="border-b border-slate-800/50 hover:bg-slate-800/30 transition">
-                                        <td className="py-4 pl-2 font-medium">Dr. Aditi Rao</td>
-                                        <td className="py-4"><span className="bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded text-xs border border-purple-500/20">VIP</span></td>
-                                        <td className="py-4 text-emerald-400">High Spa Intent (Last: $200)</td>
-                                        <td className="py-4 text-right">
-                                            <button onClick={() => onNavigateToChat(6, "We have a slot open at the Spa...")} className="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded transition">Book Spa</button>
-                                        </td>
-                                    </tr>
-                                        <tr className="border-b border-slate-800/50 hover:bg-slate-800/30 transition">
-                                        <td className="py-4 pl-2 font-medium">Ms. Jennifer L.</td>
-                                        <td className="py-4"><span className="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded text-xs border border-amber-500/20">New</span></td>
-                                        <td className="py-4 text-emerald-400">Family Trip (4 Pax)</td>
-                                        <td className="py-4 text-right">
-                                            <button onClick={() => onNavigateToChat(7, "Would you like to reserve a family dinner table?")} className="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded transition">Upsell Dining</button>
-                                        </td>
-                                    </tr>
+                                    {[
+                                      { name: "Mr. Sharma", status: "Loyal", color: "blue", insight: "Visits every December", action: "Send Offer", msg: "Special early-bird offer for December..." },
+                                      { name: "Dr. Aditi Rao", status: "VIP", color: "purple", insight: "High Spa Intent (Last: $200)", action: "Book Spa", msg: "We have a slot open at the Spa..." },
+                                      { name: "Ms. Jennifer L.", status: "New", color: "amber", insight: "Family Trip (4 Pax)", action: "Upsell Dining", msg: "Would you like to reserve a family dinner table?" },
+                                      { name: "Mr. David Kim", status: "Returning", color: "emerald", insight: "Requested Late Checkout prev.", action: "Offer Late C/O", msg: "Complimentary late checkout until 2 PM?" },
+                                      { name: "Mrs. Gupta", status: "Regular", color: "blue", insight: "Loves Italian Food", action: "Send Menu", msg: "New seasonal Italian menu at our restaurant." },
+                                      { name: "John Smith", status: "New", color: "amber", insight: "Business Traveler", action: "Laundry Offer", msg: "Express laundry service available for your meeting." },
+                                      { name: "Sarah Connor", status: "Risk", color: "rose", insight: "Complained about wifi", action: "Apologize", msg: "We've upgraded our wifi speed. Hope it helps." },
+                                      { name: "Michael Scott", status: "VIP", color: "purple", insight: "Conference Organizer", action: "Group Deal", msg: "Special rates for your conference attendees." },
+                                    ].map((row, idx) => (
+                                      <tr key={idx} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition">
+                                          <td className="py-4 pl-2 font-medium">{row.name}</td>
+                                          <td className="py-4"><span className={`bg-${row.color}-500/10 text-${row.color}-400 px-2 py-0.5 rounded text-xs border border-${row.color}-500/20`}>{row.status}</span></td>
+                                          <td className="py-4 text-emerald-400">{row.insight}</td>
+                                          <td className="py-4 text-right">
+                                              <button onClick={() => onNavigateToChat(idx + 10, row.msg)} className="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded transition">{row.action}</button>
+                                          </td>
+                                      </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>
@@ -261,9 +262,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
                 </div>
             )}
 
-            {/* REVIEW AUTOMATION TAB */}
+            {/* ... REVIEWS, PERFORMANCE, BOOKINGS TABS (Content remains largely same but updated data passed in via props) ... */}
             {activeTab === DashboardTab.REVIEWS && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2">
+                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2">
                     <div className="glass-panel p-6 rounded-2xl border border-white/5">
                         <h3 className="text-lg font-semibold text-white mb-4">Review Ratings Distribution</h3>
                         <div className="h-[300px] min-w-0 w-full">
@@ -282,7 +283,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
                             </ResponsiveContainer>
                         </div>
                     </div>
-                    <div className="glass-panel p-6 rounded-2xl border border-white/5 flex flex-col justify-center">
+                    {/* ... Right Column Stats ... */}
+                     <div className="glass-panel p-6 rounded-2xl border border-white/5 flex flex-col justify-center">
                          <div className="text-center mb-6">
                             <h2 className="text-4xl font-bold text-white mb-2">4.8 / 5.0</h2>
                             <div className="flex justify-center gap-1 mb-2">
@@ -312,12 +314,15 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
                                  <span className="text-xl font-bold text-white">42%</span>
                              </div>
                          </div>
+                         <button onClick={() => onNavigateToView(View.REVIEWS)} className="mt-4 w-full bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl transition text-sm font-medium border border-slate-700">
+                             Manage All Reviews
+                         </button>
                     </div>
-                </div>
+                 </div>
             )}
-
-            {/* PERFORMANCE TAB */}
-            {activeTab === DashboardTab.PERFORMANCE && (
+            
+            {/* ... Performance and Booking Tabs remain structurally same ... */}
+             {activeTab === DashboardTab.PERFORMANCE && (
                 <div className="grid grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-2">
                     <div className="glass-panel p-6 rounded-2xl border border-white/5">
                         <div className="flex justify-between items-center mb-6">
@@ -339,10 +344,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
                     </div>
                 </div>
             )}
-
-            {/* BOOKINGS TAB */}
+            
             {activeTab === DashboardTab.BOOKINGS && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-2">
+                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-2">
                     <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-white/5">
                         <h3 className="text-lg font-semibold text-white mb-6">Direct vs OTA Revenue</h3>
                         <div className="h-[350px] min-w-0 w-full">
@@ -369,7 +373,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToChat, onNavigateToVie
                             </ResponsiveContainer>
                         </div>
                     </div>
-                    <div className="glass-panel p-6 rounded-2xl border border-white/5 flex flex-col justify-center gap-6">
+                     <div className="glass-panel p-6 rounded-2xl border border-white/5 flex flex-col justify-center gap-6">
                         <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
                             <h4 className="text-emerald-400 text-sm font-semibold uppercase tracking-wider mb-2">Commission Saved</h4>
                             <p className="text-3xl font-bold text-white">₹{(1.2 * multiplier).toFixed(1)}L</p>

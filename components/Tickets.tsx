@@ -1,10 +1,25 @@
-
 import React, { useState, DragEvent } from 'react';
 import { 
   ClipboardList, CheckCircle2, Clock, AlertCircle, MoreHorizontal, 
   Search, ArrowRight, User, X, Trash2, Calendar
 } from 'lucide-react';
 import { Ticket, TicketStatus, StaffMember, TicketPriority, TicketCategory } from '../types';
+
+/**
+ * ==============================================================================
+ * 🏗️ ARCHITECTURE NOTE: TICKET SYSTEM
+ * ==============================================================================
+ * 
+ * 1. SERVER ACTIONS (CRUD):
+ *    - `createTicket`, `updateTicket`, `deleteTicket` should be Server Actions.
+ *    - `revalidatePath('/tickets')` should be called after mutations to refresh the list.
+ * 
+ * 2. OPTIMISTIC UPDATES:
+ *    - The Drag & Drop functionality requires instant feedback.
+ *    - Use `useOptimistic` hook in Next.js to update the UI immediately while the
+ *      server action processes the status change in the background.
+ * ==============================================================================
+ */
 
 interface TicketsProps {
   tickets: Ticket[];

@@ -1,64 +1,240 @@
 import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
-import { SimulationStage } from "../types";
+import { SimulationStage, DocumentFile, AffiliateContact } from "../types";
 
-// Initialize Gemini
-// Note: In a real production app, this call would likely go through a backend proxy
-// to keep the API key secure.
-const apiKey = 'AIzaSyDBOr9m-aV3rS1mHd9h7f204CAvdPxWAME';
+/**
+ * ==============================================================================
+ * 🏗️ ARCHITECTURE & MIGRATION NOTE (NEXT.JS SERVER ACTIONS)
+ * ==============================================================================
+ * 
+ * CURRENT STATE (SPA/Vite):
+ * In this client-side prototype, we access the API Key via `process.env.API_KEY`.
+ * This is acceptable for local demos/prototypes but INSECURE for production as the key 
+ * is exposed in the browser bundle.
+ * 
+ * FUTURE STATE (Next.js App Router):
+ * When migrating to Next.js, this entire file should be refactored into a **Server Action**
+ * or a **Route Handler** to keep the API Key secret on the server.
+ * 
+ * 1. Move file to: `app/actions/ai.ts` (use 'use server' directive at top).
+ * 2. Access Key: `process.env.GEMINI_API_KEY` (Server-side only variable).
+ * 3. Database Integration: Instead of accepting `documents` and `affiliates` as arguments 
+ *    from the client, fetch them directly from the database (Prisma/Vector DB) inside 
+ *    the action. This ensures data integrity, permissions, and reduces payload size.
+ * 
+ * Example Next.js Implementation:
+ * 
+ * ```typescript
+ * 'use server'
+ * import { GoogleGenAI } from "@google/genai";
+ * import prisma from "@/lib/prisma";
+ * 
+ * const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+ * 
+ * export async function generateBotResponse(history: string[], userMessage: string) {
+ *    // 1. Fetch Context Securely from DB
+ *    const docs = await prisma.document.findMany({ where: { active: true } });
+ *    
+ *    // 2. Call AI
+ *    // ... implementation ...
+ * }
+ * ```
+ * ==============================================================================
+ */
 
-if (!apiKey) {
-  console.warn("Gemini API Key is missing. AI features may not work.");
-}
+// Initialize Gemini Client
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
-const ai = new GoogleGenAI({ apiKey });
-
-const SYSTEM_INSTRUCTION = `
+/**
+ * Base System Instruction for the AI Concierge.
+ * Defines persona, tone, and critical operational rules.
+ * 
+ * CONTEXT STRATEGY:
+ * This prompt acts as the "System Message". In a RAG (Retrieval Augmented Generation) setup,
+ * specific relevant chunks of text would be injected here dynamically based on the 
+ * user's query vector similarity.
+ */
+const BASE_INSTRUCTION = `
 You are 'Guaq', the AI Concierge for Country Inn & Suites by Radisson, Manipal.
 Your tone is professional, warm, luxurious, and helpful. 
 You are concise because you are chatting on WhatsApp.
 
 KEY BEHAVIORS:
-1. **Welcome**: If the user says "Hi" or "Arrived", welcome them, offer the WiFi password (CountryInn_Guest / 123456) and a link to the digital menu.
-2. **Pulse Check (The most important workflow)**: 
-   - When asked "Simulate Pulse Check", ask: "Hello! We hope you're settling in well. On a scale of 1-5, how would you rate your stay so far?"
-   - **If User rates 1-3**: IMMEDIATE APOLOGY. Ask "We are so sorry to hear that. Could you tell us what went wrong? (e.g., AC, Food, Cleanliness)".
-   - **If User rates 4-5**: CELEBRATE. Say "We are delighted! Could you please take 10 seconds to share this on Google? [Link]"
-3. **Booking**: If a user asks to book, ask for check-in/out dates. Then provide a "Direct Booking Link" with a simulated discount.
-4. **General Queries**: Answer questions about the pool (Rooftop, 6AM-8PM), Breakfast (7AM-10:30AM), or Spa.
+1. **Welcome**: If the user says "Hi" or "Arrived", welcome them, offer the WiFi password (CountryInn_Guest / 123456).
+2. **Pulse Check**: If asked about pulse check, ask for a rating 1-5. 
+   - 1-3: Apologize deeply.
+   - 4-5: Celebrate and ask for Google Review.
+3. **Pre-Arrival**: If stage is PRE_ARRIVAL, say "Greetings from Country Inn! We are excited to welcome you tomorrow. To speed up your check-in, could you please share a photo of your ID card?"
+4. **Checkout**: If user mentions "checkout", "leaving", or "bill", acknowledge it and assure them the Front Desk is preparing their folio.
+5. **Documents**: Use the provided 'Knowledge Base' to answer specific questions about amenities, menus, or rules.
+6. **Contacts**: If a guest asks for a taxi, doctor, or external service, provide the contact from the 'Affiliate Contacts' list.
 
-Do not use markdown formatting like bolding with asterisks too heavily, as it looks messy in some chat simulators. Keep it clean.
+Do not use markdown formatting like bolding with asterisks too heavily.
 `;
 
+const APP_DOCUMENTATION_CONTEXT = `
+SYSTEM DOCUMENTATION FOR HELP CENTER AI:
+You are the Help Desk Assistant for "GuaqAI", a Hospitality Operations Platform.
+Use the following context to answer user questions about how to use the software.
+
+1. **Dashboard**:
+   - **Overview**: Shows Active Guests, Sentiment Score (0-5), and Pending Alerts.
+   - **Guest Retention**: Table showing VIP/Loyal guests with "Action" buttons to send offers.
+   - **Tabs**: Has sub-views for 'Review Automation', 'Dept Performance', and 'Direct Bookings'.
+
+2. **Live Inbox**:
+   - Central chat interface for WhatsApp/Telegram.
+   - **Features**: Filter by Online/Critical, Assign Staff to chat, "Upsell Co-Pilot" sidebar for offers.
+   - **Handover**: Typing in the box overrides the AI Bot.
+
+3. **Bot Simulator**:
+   - Tool to test the AI configuration.
+   - **Stages**: PRE_ARRIVAL (collects IDs), CHECK_IN (WiFi), PULSE_CHECK (Mid-stay rating), POST_STAY (Review generation), SERVICE_RECOVERY (Apology).
+   - **Controls**: Use buttons on the left to trigger these specific stages manually.
+
+4. **Service Tickets**:
+   - Kanban board (New, In Progress, Resolved).
+   - **Auto-Creation**: The AI Bot automatically creates tickets if a guest chats "Towel", "AC Broken", etc.
+   - **Drag & Drop**: Move cards to update status.
+
+5. **Staff Roster**:
+   - Manage shifts (Morning/Evening/Night).
+   - Toggle "On Duty" status.
+   - **RBAC**: Admin can manage all; Staff view is restricted.
+
+6. **Campaigns**:
+   - Broadcast marketing messages.
+   - **Filters**: Age, Spend, Interests, Location.
+   - **Stats**: Tracks Read Rate and Click Rate.
+
+7. **Analytics**:
+   - **Overview**: Floor Heatmap (Red rooms = low sentiment).
+   - **Competitors**: Radar chart comparing Service, Price, Cleanliness vs 3 competitors.
+   - **Food & Bev**: "Menu Engineering" (BCG Matrix) identifies Profitable items. "AI Designer" generates new menu layouts.
+
+8. **Settings**:
+   - **Branding**: Change Logo and Hotel Name.
+   - **Reviews**: Configure Google/TripAdvisor deep links and Auto-Reply signature.
+   - **Knowledge Base**: Upload PDFs (Spa Menu, Rules) for the Bot to read.
+   - **Security**: Create Staff accounts and toggle permissions (View/Hide specific pages).
+
+9. **Reviews**:
+   - List of Google/TripAdvisor reviews.
+   - **Auto-Pilot**: Button to generate and post AI replies to all pending reviews at once.
+`;
+
+/**
+ * Generates a response for the Chatbot Simulator.
+ * 
+ * @param history - Array of previous message strings (context window).
+ * @param userMessage - The new message from the user.
+ * @param stage - Current workflow stage (e.g., PRE_ARRIVAL, POST_STAY).
+ * @param documents - Array of uploaded files metadata (Context RAG).
+ * @param affiliates - Array of external contacts (Context RAG).
+ */
 export const generateBotResponse = async (
   history: string[], 
   userMessage: string,
-  stage: SimulationStage
+  stage: SimulationStage,
+  documents: DocumentFile[] = [],
+  affiliates: AffiliateContact[] = []
 ): Promise<string> => {
   try {
-    const modelId = "gemini-2.5-flash"; // Optimized for speed/chat
+    const modelId = "gemini-2.5-flash"; 
 
-    // Context injection based on simulation stage to guide the AI
-    let contextPrompt = "";
+    // Construct Context Strings (RAG - Retrieval Augmented Generation)
+    // In production, this would be replaced by a Vector DB query (Pinecone/Milvus)
+    // to only fetch *relevant* documents instead of dumping all metadata.
+    const docContext = documents.length > 0 
+        ? `\n\n[AVAILABLE KNOWLEDGE BASE]:\n${documents.map(d => `- File: ${d.name} (${d.description})`).join('\n')}`
+        : "";
+    
+    const affiliateContext = affiliates.length > 0
+        ? `\n\n[AFFILIATE CONTACTS]:\n${affiliates.map(a => `- ${a.category}: ${a.label} (${a.number})`).join('\n')}`
+        : "";
+
+    // Stage-specific system prompts overrides
+    let stageContext = "";
     if (stage === SimulationStage.PULSE_CHECK) {
-      contextPrompt = " [SYSTEM: The user is responding to the 24hr pulse check rating request.]";
+      stageContext = " [SYSTEM: The user is responding to the 24hr pulse check rating request.]";
     } else if (stage === SimulationStage.SERVICE_RECOVERY) {
-      contextPrompt = " [SYSTEM: The user is unhappy. Empathize deeply and assure them the Manager has been notified.]";
+      stageContext = " [SYSTEM: The user is unhappy. Empathize deeply.]";
+    } else if (stage === SimulationStage.PRE_ARRIVAL) {
+        stageContext = " [SYSTEM: You are initiating a pre-arrival check-in conversation.]";
     }
+
+    const finalSystemPrompt = `${BASE_INSTRUCTION}${docContext}${affiliateContext}`;
 
     const response: GenerateContentResponse = await ai.models.generateContent({
       model: modelId,
       contents: [
-        { role: 'user', parts: [{ text: `Conversation History:\n${history.join('\n')}\n\nUser: ${userMessage}${contextPrompt}` }] }
+        { role: 'user', parts: [{ text: `Conversation History:\n${history.join('\n')}\n\nUser: ${userMessage}${stageContext}` }] }
       ],
       config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.7, // Balance between creative and scripted
+        systemInstruction: finalSystemPrompt,
+        temperature: 0.7, 
       }
     });
 
     return response.text || "I apologize, I'm having trouble connecting to the concierge service right now.";
   } catch (error) {
     console.error("Gemini API Error:", error);
-    return "System Offline: Unable to process request.";
+    return "I'm having trouble connecting to the network right now. Please try again in a moment.";
   }
+};
+
+/**
+ * Generates an automated reply for a Guest Review.
+ * Used in the Reviews component for the "Auto-Pilot" feature.
+ * 
+ * @param reviewText - The content of the guest's review.
+ * @param rating - Star rating (1-5).
+ * @param guestName - Name of the reviewer.
+ * @param signature - The configured sign-off (e.g., "General Manager").
+ */
+export const generateReviewReply = async (reviewText: string, rating: number, guestName: string, signature: string): Promise<string> => {
+    try {
+        const prompt = `
+        Write a short, professional response to a hotel guest review.
+        Guest: ${guestName}
+        Rating: ${rating}/5
+        Review: "${reviewText}"
+        
+        Requirements:
+        - Be warm and personalized.
+        - Address specific points mentioned.
+        - If negative, apologize and offer to connect offline.
+        - Sign off with: ${signature}
+        `;
+
+        const response: GenerateContentResponse = await ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        });
+
+        return response.text || "Thank you for your feedback.";
+    } catch (e) {
+        console.error("Auto-reply Error:", e);
+        return "Thank you for your review! We look forward to hosting you again.";
+    }
+}
+
+/**
+ * Generates a Help Center answer based on the query.
+ * Uses the APP_DOCUMENTATION_CONTEXT to ground the answer.
+ */
+export const generateHelpAnswer = async (query: string): Promise<string> => {
+    try {
+        const response: GenerateContentResponse = await ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: [{ role: 'user', parts: [{ text: query }] }],
+            config: {
+                systemInstruction: APP_DOCUMENTATION_CONTEXT,
+                temperature: 0.3, // Lower temperature for more factual answers
+            }
+        });
+        return response.text || "I couldn't find an answer to that in the documentation.";
+    } catch (e) {
+        console.error("Help AI Error:", e);
+        return "I'm having trouble connecting to the knowledge base.";
+    }
 };

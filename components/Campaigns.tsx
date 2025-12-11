@@ -1,7 +1,23 @@
-
 import React, { useState, useEffect } from 'react';
 import { Send, Image, Video, Users, DollarSign, Filter, Eye, MousePointer, Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { CampaignFilter, Campaign } from '../types';
+
+/**
+ * ==============================================================================
+ * 🏗️ ARCHITECTURE NOTE: CAMPAIGNS & MARKETING
+ * ==============================================================================
+ * 
+ * 1. BULK MESSAGING (WhatsApp/Email API):
+ *    - In Production, do not iterate and send messages in the request loop.
+ *    - Use a dedicated provider (Twilio / Meta Business API / SendGrid).
+ * 
+ * 2. ANALYTICS TRACKING:
+ *    - To track "Read Rate" and "Click Rate", links in the messages must be shortened
+ *      with unique tokens (e.g., `hotel.com/c/xyz123`).
+ *    - Create a middleware endpoint `GET /c/[token]` that records the click in DB 
+ *      before redirecting.
+ * ==============================================================================
+ */
 
 const mockCampaignHistory: Campaign[] = [
     { id: '1', name: 'Diwali Gala Dinner', status: 'Sent', sentDate: 'Oct 25, 2024', audienceSize: 450, readRate: 98, clickRate: 45, revenue: 12500, content: '' },
@@ -370,4 +386,3 @@ const Campaigns: React.FC = () => {
 }
 
 export default Campaigns;
-    

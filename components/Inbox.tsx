@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, Send, Sparkles, X, ChevronLeft, UserPlus, User, ChevronDown } from 'lucide-react';
 import { ChatSender, Message, StaffMember } from '../types';
 
-// ... (Interfaces and Mock Data remains same, abbreviated for brevity to focus on Layout logic)
 interface UserType {
     id: number;
     name: string;
@@ -21,6 +20,11 @@ const initialUsers: UserType[] = [
     { id: 1, name: 'Room 304 (John)', status: 'critical', avatarBg: 'bg-indigo-600', lastMsg: 'The AC is dripping water on the bed.', time: '2m', unread: 1, phone: '+91 98765 43210', type: 'Business' },
     { id: 2, name: 'Room 102 (Sarah)', status: 'online', avatarBg: 'bg-emerald-600', lastMsg: 'Could you send fresh towels?', time: '15m', unread: 0, phone: '+91 98765 12345', type: 'Couple' },
     { id: 3, name: 'Room 505 (Mike)', status: 'offline', avatarBg: 'bg-amber-600', lastMsg: 'Thanks for the quick service!', time: '1h', unread: 0, phone: '+91 91234 56789', type: 'Family' },
+    { id: 4, name: 'Room 201 (Lee)', status: 'online', avatarBg: 'bg-rose-600', lastMsg: 'Cab booking confirmed?', time: '2h', unread: 0, phone: '+91 99887 77665', type: 'Business' },
+    { id: 5, name: 'Room 404 (David)', status: 'offline', avatarBg: 'bg-purple-600', lastMsg: 'Is the pool open?', time: '3h', unread: 0, phone: '+91 98765 00001', type: 'Leisure' },
+    { id: 6, name: 'Room 105 (Alice)', status: 'online', avatarBg: 'bg-cyan-600', lastMsg: 'Late checkout request', time: '4h', unread: 0, phone: '+91 98765 00002', type: 'Business' },
+    { id: 7, name: 'Room 303 (Tom)', status: 'offline', avatarBg: 'bg-teal-600', lastMsg: 'Dinner reservation for 2', time: '5h', unread: 0, phone: '+91 98765 00003', type: 'Couple' },
+    { id: 8, name: 'Room 501 (Emma)', status: 'offline', avatarBg: 'bg-pink-600', lastMsg: 'WiFi password please', time: '6h', unread: 0, phone: '+91 98765 00004', type: 'Leisure' },
 ];
 
 const initialChatHistory: Record<number, Message[]> = {
@@ -34,7 +38,16 @@ const initialChatHistory: Record<number, Message[]> = {
     3: [
         { id: '1', sender: ChatSender.BOT, text: 'Hope you enjoyed the breakfast!', timestamp: new Date(Date.now() - 3600000), status: 'read' },
         { id: '2', sender: ChatSender.USER, text: 'Thanks for the quick service!', timestamp: new Date(Date.now() - 3500000), status: 'read' }
-    ]
+    ],
+    4: [
+        { id: '1', sender: ChatSender.USER, text: 'Can I get a cab to the airport at 5 PM?', timestamp: new Date(Date.now() - 7200000), status: 'read' },
+        { id: '2', sender: ChatSender.BOT, text: 'Certainly! I have booked a sedan for you at 5 PM. The driver details will be shared shortly.', timestamp: new Date(Date.now() - 7100000), status: 'read' },
+        { id: '3', sender: ChatSender.USER, text: 'Cab booking confirmed?', timestamp: new Date(Date.now() - 7000000), status: 'read' }
+    ],
+    5: [ { id: '1', sender: ChatSender.USER, text: 'Is the pool open?', timestamp: new Date(Date.now() - 10800000), status: 'read' } ],
+    6: [ { id: '1', sender: ChatSender.USER, text: 'Can I request a late checkout until 2 PM?', timestamp: new Date(Date.now() - 14400000), status: 'read' } ],
+    7: [ { id: '1', sender: ChatSender.USER, text: 'Please reserve a table for 2 at the rooftop restaurant for 8 PM.', timestamp: new Date(Date.now() - 18000000), status: 'read' } ],
+    8: [ { id: '1', sender: ChatSender.USER, text: 'WiFi password please', timestamp: new Date(Date.now() - 21600000), status: 'read' } ],
 };
 
 const upsellSuggestions = [
