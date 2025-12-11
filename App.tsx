@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
-import { LayoutDashboard, MessageSquare, Settings as SettingsIcon, Smartphone, Megaphone, User, X, Shield, BarChart2, Menu, ClipboardList, Users, Star, ChevronLeft, ChevronRight, LogOut, HelpCircle } from 'lucide-react';
-import Dashboard from './components/Dashboard';
-import LiveSimulator from './components/LiveSimulator';
-import Inbox from './components/Inbox';
-import Settings from './components/Settings';
-import Campaigns from './components/Campaigns';
-import Analytics from './components/Analytics';
-import Tickets from './components/Tickets';
-import Staff from './components/Staff';
-import Reviews from './components/Reviews';
-import Login from './components/Login';
-import Footer from './components/Footer';
-import Help from './components/Help';
+import React, { useState, Suspense, lazy } from 'react';
+import { LayoutDashboard, MessageSquare, Settings as SettingsIcon, Smartphone, Megaphone, User, X, Shield, BarChart2, Menu, ClipboardList, Users, Star, ChevronLeft, ChevronRight, LogOut, HelpCircle, Loader2 } from 'lucide-react';
 import { UserRole, View, StaffMember, Ticket, Alert, ReviewConfig, DocumentFile, AffiliateContact, Review, BrandingConfig, SystemAccount } from './types';
+
+// Lazy Load Components to optimize bundle size
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const LiveSimulator = lazy(() => import('./components/LiveSimulator'));
+const Inbox = lazy(() => import('./components/Inbox'));
+const Settings = lazy(() => import('./components/Settings'));
+const Campaigns = lazy(() => import('./components/Campaigns'));
+const Analytics = lazy(() => import('./components/Analytics'));
+const Tickets = lazy(() => import('./components/Tickets'));
+const Staff = lazy(() => import('./components/Staff'));
+const Reviews = lazy(() => import('./components/Reviews'));
+const Login = lazy(() => import('./components/Login'));
+const Footer = lazy(() => import('./components/Footer'));
+const Help = lazy(() => import('./components/Help'));
 
 // Extended Staff List
 const initialStaffList: StaffMember[] = [
@@ -71,6 +73,14 @@ const initialAccounts: SystemAccount[] = [
     { id: 'U-1', email: 'admin@hotel.com', role: 'admin', permissions: Object.values(View) },
     { id: 'U-2', email: 'frontdesk@hotel.com', role: 'staff', permissions: [View.DASHBOARD, View.INBOX, View.TICKETS] }
 ];
+
+// Fallback Loading Component
+const ViewLoading = () => (
+    <div className="h-full w-full flex flex-col items-center justify-center bg-slate-950 text-slate-500">
+        <Loader2 size={40} className="animate-spin text-blue-500 mb-4" />
+        <p className="text-sm font-medium animate-pulse">Loading View...</p>
+    </div>
+);
 
 const App: React.FC = () => {
   // Auth State
@@ -216,7 +226,11 @@ const App: React.FC = () => {
   );
 
   if (!isAuthenticated) {
-      return <Login onLogin={handleLogin} branding={branding} />;
+      return (
+        <Suspense fallback={<ViewLoading />}>
+            <Login onLogin={handleLogin} branding={branding} />
+        </Suspense>
+      );
   }
 
   return (
@@ -316,8 +330,10 @@ const App: React.FC = () => {
          </header>
 
          <div className="flex-1 overflow-hidden relative flex flex-col">
-            {renderView()}
-            <Footer />
+            <Suspense fallback={<ViewLoading />}>
+                {renderView()}
+                <Footer />
+            </Suspense>
          </div>
       </main>
 
