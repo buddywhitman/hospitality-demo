@@ -290,9 +290,9 @@ const Login: React.FC<LoginProps> = ({ onLogin, branding }) => {
                                             <p className="text-sm text-slate-500 mt-1">For independent hotels</p>
                                         </div>
                                         <div className="mb-6">
-                                            <span className="text-3xl font-bold text-white">$499</span>
+                                            <span className="text-3xl font-bold text-white">$699</span>
                                             <span className="text-slate-500">/mo</span>
-                                            <p className="text-xs text-slate-400 mt-1">or ₹30,000 INR /mo billed annually</p>
+                                            <p className="text-xs text-slate-400 mt-1">or ₹50,000 INR /mo billed annually</p>
                                         </div>
                                         <div className="space-y-3 mb-8 flex-1">
                                             {['Review Automation', 'Check-in/Out Messages', 'Standard Dashboard', 'Email Support'].map(f => (
