@@ -2,6 +2,7 @@
 import React, { useState, Suspense, lazy, useEffect } from 'react';
 import { LayoutDashboard, MessageSquare, Settings as SettingsIcon, Smartphone, Megaphone, User, X, Shield, BarChart2, Menu, ClipboardList, Users, Star, ChevronLeft, ChevronRight, LogOut, HelpCircle, Loader2, ConciergeBell, Sparkles, Wifi } from 'lucide-react';
 import { UserRole, View, StaffMember, Ticket, Alert, ReviewConfig, DocumentFile, AffiliateContact, Review, BrandingConfig, SystemAccount, ViewLabels } from './types';
+import LandingPage from './components/LandingPage';
 
 // Lazy Load Components to optimize bundle size
 const Dashboard = lazy(() => import('./components/Dashboard'));
@@ -16,6 +17,7 @@ const Reviews = lazy(() => import('./components/Reviews'));
 const Login = lazy(() => import('./components/Login'));
 const Footer = lazy(() => import('./components/Footer'));
 const Help = lazy(() => import('./components/Help'));
+const Docs = lazy(() => import('./components/Docs'));
 
 // Extended Staff List
 const initialStaffList: StaffMember[] = [
@@ -144,6 +146,8 @@ const App: React.FC = () => {
   const [userRole, setUserRole] = useState<UserRole>('admin');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showLanding, setShowLanding] = useState(true);
+  const [showDocs, setShowDocs] = useState(false);
   
   // Sidebar State for Tablet/Small Laptop
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -250,6 +254,7 @@ const App: React.FC = () => {
       case View.STAFF: return <Staff staffList={staffList} onStaffUpdate={setStaffList} />;
       case View.REVIEWS: return <Reviews reviews={reviews} onUpdateReviews={setReviews} config={reviewConfig} />;
       case View.HELP: return <Help />;
+      case View.DOCS: return <Docs onBack={() => setShowLanding(true)} />;
       default: return <Dashboard onNavigateToChat={handleNavigateToChat} onNavigateToView={handleNavigateToView} role={userRole} alerts={alerts} branding={branding} />;
     }
   };
@@ -278,11 +283,17 @@ const App: React.FC = () => {
   );
 
   if (!isAuthenticated) {
-      return (
-        <Suspense fallback={<HospitalityLoader />}>
-            <Login onLogin={handleLogin} branding={branding} />
-        </Suspense>
-      );
+    if (showDocs) {
+      return <Docs onBack={() => setShowDocs(false)} />;
+    }
+    if (showLanding) {
+      return <LandingPage onLoginClick={() => setShowLanding(false)} onViewDocs={() => setShowDocs(true)} branding={branding} />;
+    }
+    return (
+      <Suspense fallback={<HospitalityLoader />}>
+          <Login onLogin={handleLogin} branding={branding} />
+      </Suspense>
+    );
   }
 
   return (
@@ -401,7 +412,7 @@ const App: React.FC = () => {
                     <div className={`flex-1 ${currentView === View.INBOX || currentView === View.SIMULATOR || currentView === View.TICKETS ? 'h-full' : ''}`}>
                         {renderView()}
                     </div>
-                    {currentView !== View.INBOX && currentView !== View.SIMULATOR && currentView !== View.TICKETS && <Footer />}
+                    {currentView !== View.INBOX && currentView !== View.SIMULATOR && currentView !== View.TICKETS && <Footer onLogout={handleLogout} />}
                 </div>
             </Suspense>
          </div>

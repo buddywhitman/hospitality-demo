@@ -263,8 +263,7 @@ const Settings: React.FC<SettingsProps> = ({
                         </h3>
                         <p className="text-sm text-slate-400 mb-6">Need custom integrations, SLA guarantees, or on-premise deployment?</p>
                         <a 
-                            href="https://guaq.framer.ai/contact-us" 
-                            target="_blank" 
+                                                                href="https://guaqai.me/contact-us"                            target="_blank" 
                             rel="noopener noreferrer"
                             className="w-full bg-white text-slate-900 hover:bg-slate-200 py-3 rounded-xl font-bold transition flex items-center justify-center gap-2"
                         >

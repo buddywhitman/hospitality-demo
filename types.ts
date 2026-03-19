@@ -146,16 +146,17 @@ export interface BrandingConfig {
 export type UserRole = 'admin' | 'staff';
 
 export enum View {
-  DASHBOARD = 'dashboard',
-  SIMULATOR = 'simulator',
-  INBOX = 'inbox',
-  CAMPAIGNS = 'campaigns',
-  SETTINGS = 'settings',
-  ANALYTICS = 'analytics',
-  TICKETS = 'tickets',
-  STAFF = 'staff',
-  REVIEWS = 'reviews',
-  HELP = 'help'
+    DASHBOARD = 'dashboard',
+    INBOX = 'inbox',
+    SETTINGS = 'settings',
+    CAMPAIGNS = 'campaigns',
+    ANALYTICS = 'analytics',
+    TICKETS = 'tickets',
+    STAFF = 'staff',
+    REVIEWS = 'reviews',
+    SIMULATOR = 'simulator',
+    HELP = 'help',
+    DOCS = 'docs'
 }
 
 // Map Views to User-Friendly Names for Permissions UI

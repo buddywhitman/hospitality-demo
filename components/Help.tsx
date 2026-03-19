@@ -458,8 +458,7 @@ const Help: React.FC = () => {
              <p className="text-slate-400 text-sm mb-4">Still need support?</p>
              <div className="flex justify-center gap-4">
                 <a 
-                    href="https://guaq.framer.ai/contact-us" 
-                    target="_blank" 
+                                                   href="https://guaqai.me/contact-us"                    target="_blank" 
                     rel="noopener noreferrer"
                     className="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-sm font-medium transition flex items-center gap-2"
                 >
