@@ -17,9 +17,13 @@ import { SimulationStage, DocumentFile, AffiliateContact } from "../types";
  */
 
 // Initialize Gemini Client
-const apiKey = import.meta.env?.VITE_API_KEY || process.env.API_KEY;
-console.log("DEBUG: Legacy Hospitality Demo API Key Present:", !!apiKey);
-const ai = new GoogleGenAI({ apiKey });
+const apiKey = import.meta.env?.VITE_API_KEY;
+
+if (!apiKey) {
+  console.warn("WARNING: VITE_API_KEY is missing in geminiService.ts");
+}
+
+const ai = new GoogleGenAI({ apiKey: apiKey || "" });
 
 /**
  * Base System Instruction for the AI Concierge.
@@ -104,6 +108,10 @@ export const generateBotResponse = async (
   affiliates: AffiliateContact[] = []
 ): Promise<string> => {
   try {
+    if (!apiKey) {
+      throw new Error("API_KEY_MISSING");
+    }
+
     const modelId = "gemini-2.5-flash"; 
 
     const docContext = documents.length > 0 
